@@ -3,7 +3,7 @@
 import pytest
 from unittest.mock import patch, MagicMock
 
-from src.agent.paper_agent import PaperAgent
+from src.agent.github_integration import GitHubIntegration, build_prompt_with_context
 
 
 class TestGitHubLinkExtraction:
@@ -11,14 +11,14 @@ class TestGitHubLinkExtraction:
 
     def test_extract_github_url_from_text(self):
         """Test extracting GitHub URL from paper text."""
-        agent = PaperAgent()
+        github = GitHubIntegration()
 
         text = """
         We implement our method using PyTorch and release the code at
         https://github.com/username/project-name
         """
 
-        urls = agent._extract_github_urls(text)
+        urls = github.extract_github_urls(text)
 
         # Should find at least one URL (may include both full and short formats)
         assert len(urls) >= 1
@@ -27,21 +27,21 @@ class TestGitHubLinkExtraction:
 
     def test_extract_multiple_github_urls(self):
         """Test extracting multiple GitHub URLs."""
-        agent = PaperAgent()
+        github = GitHubIntegration()
 
         text = """
         Our code is available at https://github.com/author/repo1
         and we also provide a fork at https://github.com/author/repo2
         """
 
-        urls = agent._extract_github_urls(text)
+        urls = github.extract_github_urls(text)
 
         # Should find at least 2 unique URLs
         assert len(urls) >= 2
 
     def test_extract_github_url_with_different_formats(self):
         """Test extracting GitHub URLs in different formats."""
-        agent = PaperAgent()
+        github = GitHubIntegration()
 
         text = """
         Code: github.com/author/project
@@ -49,19 +49,19 @@ class TestGitHubLinkExtraction:
         SSH: git@github.com:author/project.git
         """
 
-        urls = agent._extract_github_urls(text)
+        urls = github.extract_github_urls(text)
 
         assert len(urls) >= 1
 
     def test_no_github_url_returns_empty(self):
         """Test that no GitHub URL returns empty list."""
-        agent = PaperAgent()
+        github = GitHubIntegration()
 
         text = """
         This paper describes a novel method for machine learning.
         """
 
-        urls = agent._extract_github_urls(text)
+        urls = github.extract_github_urls(text)
 
         assert urls == []
 
@@ -69,10 +69,10 @@ class TestGitHubLinkExtraction:
 class TestGitHubRepoContent:
     """Test fetching GitHub repository content."""
 
-    @patch("src.agent.paper_agent.requests")
+    @patch("src.agent.github_integration.requests")
     def test_fetch_readme_content(self, mock_requests):
         """Test fetching README content from GitHub."""
-        agent = PaperAgent()
+        github = GitHubIntegration()
 
         # Mock API response
         mock_response = MagicMock()
@@ -82,14 +82,14 @@ class TestGitHubRepoContent:
         }
         mock_requests.get.return_value = mock_response
 
-        content = agent._fetch_github_readme("username", "project")
+        content = github.fetch_readme("username", "project")
 
         assert "README" in content or "project" in content
 
-    @patch("src.agent.paper_agent.requests")
+    @patch("src.agent.github_integration.requests")
     def test_fetch_repo_file_content(self, mock_requests):
         """Test fetching specific file from GitHub."""
-        agent = PaperAgent()
+        github = GitHubIntegration()
 
         mock_response = MagicMock()
         mock_response.status_code = 200
@@ -98,20 +98,20 @@ class TestGitHubRepoContent:
         }
         mock_requests.get.return_value = mock_response
 
-        content = agent._fetch_github_file("username", "project", "main.py")
+        content = github.fetch_file("username", "project", "main.py")
 
         assert "hello" in content
 
-    @patch("src.agent.paper_agent.requests")
+    @patch("src.agent.github_integration.requests")
     def test_fetch_nonexistent_repo_returns_empty(self, mock_requests):
         """Test that fetching nonexistent repo returns empty."""
-        agent = PaperAgent()
+        github = GitHubIntegration()
 
         mock_response = MagicMock()
         mock_response.status_code = 404
         mock_requests.get.return_value = mock_response
 
-        content = agent._fetch_github_readme("username", "nonexistent")
+        content = github.fetch_readme("username", "nonexistent")
 
         assert content == ""
 
@@ -121,8 +121,6 @@ class TestProjectIntegration:
 
     def test_generate_summary_with_project_context(self):
         """Test generating summary with project context."""
-        agent = PaperAgent()
-
         project_context = """
         ## 项目代码
 
@@ -134,7 +132,7 @@ class TestProjectIntegration:
         ```
         """
 
-        prompt = agent._build_prompt_with_project_context(
+        prompt = build_prompt_with_context(
             title="Test Paper",
             authors="Test Author",
             content="Paper content here",
@@ -147,7 +145,7 @@ class TestProjectIntegration:
 
     def test_extract_key_code_files(self):
         """Test extracting key code files from repo."""
-        agent = PaperAgent()
+        github = GitHubIntegration()
 
         file_list = [
             "src/model.py",
@@ -158,7 +156,7 @@ class TestProjectIntegration:
             "setup.py",
         ]
 
-        key_files = agent._extract_key_code_files(file_list)
+        key_files = github.extract_key_code_files(file_list)
 
         # Should prioritize source files
         assert "src/model.py" in key_files or "src/train.py" in key_files
