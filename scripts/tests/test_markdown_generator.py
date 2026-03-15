@@ -172,3 +172,118 @@ class TestMarkdownGeneratorSave:
 
             # Verify file was written
             assert output_path.exists()
+
+
+class TestMarkdownSpacing:
+    """Test Markdown spacing fixes for better rendering."""
+
+    def test_add_spacing_around_bold_markers(self):
+        """Test that bold markers (**) have spaces on both sides."""
+        gen = MarkdownGenerator()
+
+        # Input without spaces around bold markers
+        input_text = "这是**粗体**文本"
+        result = gen._add_spacing_around_markdown_symbols(input_text)
+
+        # Expected: spaces around ** markers
+        assert "这是 **粗体** 文本" == result
+
+    def test_add_spacing_around_italic_markers(self):
+        """Test that italic markers (*) have spaces on both sides."""
+        gen = MarkdownGenerator()
+
+        # Input without spaces around italic markers
+        input_text = "这是*斜体*文本"
+        result = gen._add_spacing_around_markdown_symbols(input_text)
+
+        # Expected: spaces around * markers
+        assert "这是 *斜体* 文本" == result
+
+    def test_add_spacing_around_code_markers(self):
+        """Test that code markers (`) have spaces on both sides."""
+        gen = MarkdownGenerator()
+
+        # Input without spaces around code markers
+        input_text = "这是`代码`文本"
+        result = gen._add_spacing_around_markdown_symbols(input_text)
+
+        # Expected: spaces around ` markers
+        assert "这是 `代码` 文本" == result
+
+    def test_add_spacing_around_mixed_markers(self):
+        """Test mixed bold and italic markers."""
+        gen = MarkdownGenerator()
+
+        input_text = "这是**粗体**和*斜体*文本"
+        result = gen._add_spacing_around_markdown_symbols(input_text)
+
+        assert "这是 **粗体** 和 *斜体* 文本" == result
+
+    def test_add_spacing_around_bold_italic_markers(self):
+        """Test bold italic markers (***)."""
+        gen = MarkdownGenerator()
+
+        input_text = "这是***粗体斜体***文本"
+        result = gen._add_spacing_around_markdown_symbols(input_text)
+
+        assert "这是 ***粗体斜体*** 文本" == result
+
+    def test_add_spacing_around_strikethrough_markers(self):
+        """Test strikethrough markers (~~)."""
+        gen = MarkdownGenerator()
+
+        input_text = "这是~~删除线~~文本"
+        result = gen._add_spacing_around_markdown_symbols(input_text)
+
+        assert "这是 ~~删除线~~ 文本" == result
+
+
+class TestChineseEnglishSpacing:
+    """Test Chinese-English spacing for better readability."""
+
+    def test_add_space_between_chinese_and_english(self):
+        """Test that space is added between Chinese and English text."""
+        gen = MarkdownGenerator()
+
+        input_text = "这是Python代码"
+        result = gen._add_spacing_between_chinese_english(input_text)
+
+        assert "这是 Python 代码" == result
+
+    def test_add_space_english_to_chinese(self):
+        """Test space from English to Chinese."""
+        gen = MarkdownGenerator()
+
+        input_text = "Hello世界"
+        result = gen._add_spacing_between_chinese_english(input_text)
+
+        assert "Hello 世界" == result
+
+    def test_add_space_in_mixed_text(self):
+        """Test space in mixed Chinese-English text."""
+        gen = MarkdownGenerator()
+
+        input_text = "深度学习DeepLearning是机器学习的分支"
+        result = gen._add_spacing_between_chinese_english(input_text)
+
+        # Should add space between Chinese and English
+        assert "深度学习 DeepLearning 是机器学习的分支" == result
+
+    def test_add_space_before_parentheses(self):
+        """Test that space is added before English parentheses."""
+        gen = MarkdownGenerator()
+
+        input_text = "这是function(x)调用"
+        result = gen._add_spacing_between_chinese_english(input_text)
+
+        # Should add space between Chinese and function, but keep parentheses attached to function
+        assert "这是 function(x) 调用" == result
+
+    def test_add_space_after_punctuation(self):
+        """Test that space is added after punctuation before English."""
+        gen = MarkdownGenerator()
+
+        input_text = "大家好,hello world"
+        result = gen._add_spacing_between_chinese_english(input_text)
+
+        assert "大家好, hello world" == result

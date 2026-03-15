@@ -1,5 +1,6 @@
 """Markdown generator for paper summaries."""
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -244,12 +245,156 @@ class MarkdownGenerator:
             logger.warning(f"Markdown format validation failed: {e}, using original content")
             return content
 
+    def _add_spacing_around_markdown_symbols(self, content: str) -> str:
+        """Add spaces around Markdown inline symbols for better rendering.
+
+        Args:
+            content: Original Markdown content
+
+        Returns:
+            Content with spaces around Markdown symbols
+        """
+        # Strategy: Use placeholders to avoid nested matching
+        # 1. First handle bold italic (***text***)
+        # 2. Then handle bold (**text**)
+        # 3. Then handle italic (*text*)
+        # 4. Finally handle strikethrough and code
+
+        # Use a temporary placeholder to protect already-processed markers
+        # We'll use a technique: match and replace with unique placeholders, then restore
+
+        result = content
+
+        # Bold italic ***text*** - must have exactly 3 stars on each side
+        # Use (?=...) lookahead to ensure we don't match if there's more stars
+        result = re.sub(r'\*\*\*(?=[^*])(.+?)(?<=[^*])\*\*\*', r' ___BOLDITALIC_START\1BOLDITALIC_END___ ', result)
+
+        # Bold **text** - exactly 2 stars (not followed by more stars)
+        result = re.sub(r'\*\*(?=[^*])(.+?)(?<=[^*])\*\*', r' ___BOLD_START\1BOLD_END___ ', result)
+
+        # Italic *text* - exactly 1 star (not part of ** or ***)
+        result = re.sub(r'(?<![*])\*(?=[^*])(.+?)(?<=[^*])\*(?![*])', r' ___ITALIC_START\1ITALIC_END___ ', result)
+
+        # Strikethrough ~~text~~
+        result = re.sub(r'~~(.+?)~~', r' ___STRIKETHROUGH_START\1STRIKETHROUGH_END___ ', result)
+
+        # Inline code `code`
+        result = re.sub(r'`(.+?)`', r' ___CODE_START\1CODE_END___ ', result)
+
+        # Now add spaces around the placeholders
+        result = result.replace('___BOLDITALIC_START', '***')
+        result = result.replace('BOLDITALIC_END___', '***')
+
+        result = result.replace('___BOLD_START', '**')
+        result = result.replace('BOLD_END___', '**')
+
+        result = result.replace('___ITALIC_START', '*')
+        result = result.replace('ITALIC_END___', '*')
+
+        result = result.replace('___STRIKETHROUGH_START', '~~')
+        result = result.replace('STRIKETHROUGH_END___', '~~')
+
+        result = result.replace('___CODE_START', '`')
+        result = result.replace('CODE_END___', '`')
+
+        # Clean up multiple spaces
+        result = re.sub(r' +', ' ', result)
+
+        return result
+
+    def _add_spacing_between_chinese_english(self, content: str) -> str:
+        """Add spaces between Chinese and English text for better readability.
+
+        Args:
+            content: Original content
+
+        Returns:
+            Content with spaces between Chinese and English
+        """
+        # Chinese character range: \u4e00-\u9fff (common), plus \u3400-\u4dbf (extension A)
+        chinese_chars = '\u4e00-\u9fff\u3400-\u4dbf'
+
+        # Strategy: Protect code blocks and tables first, then process, then restore
+        # Use placeholders to protect these sections
+
+        # Protect code blocks (```...```)
+        code_blocks = []
+        def protect_code_block(m):
+            code_blocks.append(m.group(0))
+            return f'__CODEBLOCK_{len(code_blocks) - 1}__'
+        result = re.sub(r'```[\s\S]*?```', protect_code_block, content)
+
+        # Protect inline code (`...`)
+        inline_codes = []
+        def protect_inline_code(m):
+            inline_codes.append(m.group(0))
+            return f'__INLINECODE_{len(inline_codes) - 1}__'
+        result = re.sub(r'`[^`]+`', protect_inline_code, result)
+
+        # Protect tables (|...| rows)
+        tables = []
+        def protect_table(m):
+            tables.append(m.group(0))
+            return f'__TABLE_{len(tables) - 1}__'
+        result = re.sub(r'(\|.+\|\n?)+', protect_table, result)
+
+        # Now process the remaining content
+        # First, add spaces around operators (= + * / % ^ |)
+        # This handles cases like "d=0.5" → "d = 0.5"
+        # Note: We don't handle '-' here because it's used in model names like "GPT-3.5"
+        operators = ['=', '+', '*', '/', '%', '^', '|']
+        for op in operators:
+            # Add space around operator between digits
+            result = re.sub(rf'(\d+)\s*{re.escape(op)}\s*(\d+)', rf'\1 {op} \2', result)
+            # Handle word/digit followed by operator followed by word/digit
+            result = re.sub(rf'([a-zA-Z0-9]+)\s*{re.escape(op)}\s*([a-zA-Z0-9])', rf'\1 {op} \2', result)
+
+        # Add space between Chinese and English words (not characters)
+        # Pattern: Chinese character followed by English word
+        result = re.sub(f'([{chinese_chars}])([a-zA-Z0-9]+)', r'\1 \2', result)
+
+        # Add space between English word and Chinese character
+        result = re.sub(f'([a-zA-Z0-9]+)([{chinese_chars}])', r'\1 \2', result)
+
+        # Add space after punctuation before English (but not after each character)
+        # First, handle Chinese punctuation
+        result = re.sub(r'([,，.。!！?？;；:：])([a-zA-Z])', r'\1 \2', result)
+
+        # Add space before opening parenthesis after Chinese
+        result = re.sub(f'([{chinese_chars}])\\(', r'\1 (', result)
+
+        # Add space after closing parenthesis before Chinese
+        result = re.sub(f'\\)([{chinese_chars}])', r') \1', result)
+
+        # Add space after opening bracket before Chinese
+        result = re.sub(f'\\[([{chinese_chars}])', r'[ \1', result)
+
+        # Add space before closing bracket after Chinese
+        result = re.sub(f'([{chinese_chars}])\\]', r'\1 ]', result)
+
+        # Restore protected sections
+        for i, block in enumerate(code_blocks):
+            result = result.replace(f'__CODEBLOCK_{i}__', block)
+        for i, code in enumerate(inline_codes):
+            result = result.replace(f'__INLINECODE_{i}__', code)
+        for i, table in enumerate(tables):
+            result = result.replace(f'__TABLE_{i}__', table)
+
+        # Clean up multiple spaces
+        result = re.sub(r' +', ' ', result)
+
+        return result
+
     def save(self, summary: PaperSummary, output_path: Path) -> Path:
         """Generate and save Markdown to file."""
         content = self.generate(summary)
 
         # Validate and fix format using LLM
         content = self._validate_and_fix_format(content)
+
+        # Add spacing fixes for better Markdown rendering
+        content = self._add_spacing_around_markdown_symbols(content)
+        content = self._add_spacing_between_chinese_english(content)
 
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -272,6 +417,13 @@ class MarkdownGenerator:
                 fig_rel = fig_path.name
                 content += f"\n### {caption}\n"
                 content += f"![{caption}]({fig_rel})\n"
+
+        # Validate and fix format using LLM
+        content = self._validate_and_fix_format(content)
+
+        # Add spacing fixes for better Markdown rendering
+        content = self._add_spacing_around_markdown_symbols(content)
+        content = self._add_spacing_between_chinese_english(content)
 
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)

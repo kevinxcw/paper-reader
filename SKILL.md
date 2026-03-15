@@ -18,6 +18,7 @@ Use this skill when user requests:
 - Understand paper content
 - Generate paper summary
 - Extract citation relationships
+- Fetch and integrate GitHub project code for better understanding
 
 ## Project Structure
 
