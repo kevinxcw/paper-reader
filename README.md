@@ -1,4 +1,4 @@
-# Paper Agent
+# Paper Reader
 
 AI 驱动的学术论文阅读与摘要生成工具。
 
@@ -23,7 +23,7 @@ AI 驱动的学术论文阅读与摘要生成工具。
 ```bash
 # 1. 克隆项目
 git clone <repository-url>
-cd paper-reading/scripts
+cd paper-reader/scripts
 
 # 2. 使用 uv 安装依赖
 uv pip install -e .
@@ -77,19 +77,19 @@ CONCURRENCY=4
 
 ```bash
 # 基本用法 - 指定论文路径
-paper-agent /path/to/your_paper.pdf
+paper-reader /path/to/your_paper.pdf
 
 # 指定输出路径
-paper-agent /path/to/your_paper.pdf -o ./output/
+paper-reader /path/to/your_paper.pdf -o ./output/
 
 # 指定模型
-paper-agent /path/to/your_paper.pdf -m gpt-4o
+paper-reader /path/to/your_paper.pdf -m gpt-4o
 
 # 调整温度参数
-paper-agent /path/to/your_paper.pdf -t 0.5
+paper-reader /path/to/your_paper.pdf -t 0.5
 
 # 启用详细日志
-paper-agent /path/to/your_paper.pdf -v
+paper-reader /path/to/your_paper.pdf -v
 ```
 
 ### Python API 调用
@@ -202,7 +202,7 @@ html = visualizer.generate_html(graph, Path("citation_graph.html"))
 ## 项目结构
 
 ```
-paper-reading/
+paper-reader/
 ├── scripts/               # 项目主目录
 │   ├── src/
 │   │   ├── agent/           # Agent 核心
@@ -227,7 +227,7 @@ paper-reading/
 │   │   ├── config.py      # 配置
 │   │   └── cli.py         # 命令行
 │   ├── tests/             # 测试
-│   ├── paper_reading_agent.py  # CLI 入口
+│   ├── paper_reader.py  # CLI 入口
 │   └── pyproject.toml
 ├── error_example/         # 问题示例
 ├── SKILL.md               # Claude Code Skill 配置
@@ -273,16 +273,16 @@ uv run pytest tests/ --cov=src --cov-report=term-missing
 
 ```bash
 # 直接运行 wrapper 脚本
-uv run python paper_reading_agent.py /path/to/your_paper.pdf
+uv run python paper_reader.py /path/to/your_paper.pdf
 
 # 指定输出
-uv run python paper_reading_agent.py /path/to/your_paper.pdf -o ./output/summary.md
+uv run python paper_reader.py /path/to/your_paper.pdf -o ./output/summary.md
 
 # 指定模型
-uv run python paper_reading_agent.py /path/to/your_paper.pdf -m minimax/MiniMax-M2.5
+uv run python paper_reader.py /path/to/your_paper.pdf -m minimax/MiniMax-M2.5
 
 # 详细输出
-uv run python paper_reading_agent.py /path/to/your_paper.pdf -v
+uv run python paper_reader.py /path/to/your_paper.pdf -v
 ```
 
 ### Skill 触发条件

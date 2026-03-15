@@ -1,4 +1,4 @@
-"""CLI interface for paper-agent."""
+"""CLI interface for paper-reader."""
 
 import sys
 from pathlib import Path
@@ -62,7 +62,7 @@ def main(
     """
     setup_logging(verbose)
 
-    logger.info(f"Paper Agent - Reading: {paper_path.name}")
+    logger.info(f"Paper Reader - Reading: {paper_path.name}")
 
     # Create output directory if not specified
     if output is None:

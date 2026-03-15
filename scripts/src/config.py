@@ -1,4 +1,4 @@
-"""Configuration management for paper-agent."""
+"""Configuration management for paper-reader."""
 
 import os
 from pathlib import Path

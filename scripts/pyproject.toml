@@ -1,5 +1,5 @@
 [project]
-name = "paper-agent"
+name = "paper-reader"
 version = "0.1.0"
 description = "AI-powered academic paper reading and summarization agent"
 requires-python = ">=3.11"
@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.scripts]
-paper-agent = "src.cli:main"
+paper-reader = "src.cli:main"
 
 [build-system]
 requires = ["hatchling"]

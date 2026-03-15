@@ -1,4 +1,4 @@
-"""LLM clients for paper-agent."""
+"""LLM clients for paper-reader."""
 
 from .client import LLMClient, Message, Response
 

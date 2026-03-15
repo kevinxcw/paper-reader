@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paper Reading Agent - CLI wrapper for Claude Code integration."""
+"""Paper Reader - CLI wrapper for Claude Code integration."""
 
 import argparse
 import os
@@ -16,7 +16,7 @@ from src.config import settings
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Paper Reading Agent - Analyze academic papers with AI"
+        description="Paper Reader - Analyze academic papers with AI"
     )
     parser.add_argument(
         "paper_path",

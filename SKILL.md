@@ -1,6 +1,6 @@
 ---
 
-name: paper-reading
+name: paper-reader
 description: AI-powered academic paper analysis and summarization. Use when user wants to read, analyze, summarize, or extract key points from academic papers (PDF/HTML). Supports citation tracking, figure extraction, and structured markdown output.
 argument-hint: "[<paper-path>] [-o <output-path>]"
 
@@ -24,7 +24,7 @@ Use this skill when user requests:
 The project is bundled in `${CLAUDE_SKILL_DIR}/`:
 
 ```
-paper-reading/
+paper-reader/
 ├── SKILL.md                   # This file
 ├── README.md                  # Documentation
 ├── error_example/             # Example files with issues
@@ -36,7 +36,7 @@ paper-reading/
     │   ├── analysis/          # Citation tracking, figure analysis
     │   └── output/            # Markdown generation
     ├── tests/                 # Test files
-    ├── paper_reading_agent.py # CLI entry point
+    ├── paper_reader.py # CLI entry point
     └── pyproject.toml         # Project configuration
 ```
 
@@ -48,16 +48,16 @@ Run analysis using uv from the skill directory:
 
 ```bash
 # Basic usage - specify paper path
-uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reading_agent.py /path/to/paper.pdf
+uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf
 
 # Specify output path
-uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reading_agent.py /path/to/paper.pdf -o ./output/
+uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf -o ./output/
 
 # Use specific model
-uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reading_agent.py /path/to/paper.pdf -m minimax/MiniMax-M2.5
+uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf -m minimax/MiniMax-M2.5
 
 # Enable verbose output
-uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reading_agent.py /path/to/paper.pdf -v
+uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf -v
 ```
 
 ### Python API
@@ -154,13 +154,13 @@ Generated summary includes:
 ### Direct Invocation
 
 ```
-/paper-reading /path/to/your_paper.pdf
+/paper-reader /path/to/your_paper.pdf
 ```
 
 ### With Output Path
 
 ```
-/paper-reading /path/to/your_paper.pdf -o ./my_summary.md
+/paper-reader /path/to/your_paper.pdf -o ./my_summary.md
 ```
 
 ### Analyze Paper Content
