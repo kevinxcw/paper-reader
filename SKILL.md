@@ -32,6 +32,8 @@ paper-reader/
 └── scripts/                  # Project code
     ├── src/                   # Source code
     │   ├── agent/             # PaperAgent core
+    │   │   ├── paper_agent.py
+    │   │   └── github_integration.py  # GitHub integration
     │   ├── parsers/           # PDF/HTML parsers
     │   ├── llm/               # LLM integration
     │   ├── analysis/          # Citation tracking, figure analysis

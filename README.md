@@ -208,7 +208,8 @@ paper-reader/
 ├── scripts/               # 项目主目录
 │   ├── src/
 │   │   ├── agent/           # Agent 核心
-│   │   │   └── paper_agent.py
+│   │   │   ├── paper_agent.py
+│   │   │   └── github_integration.py  # GitHub 集成
 │   │   ├── analysis/        # 分析模块
 │   │   │   ├── citation_tracker.py
 │   │   │   ├── citation_graph.py
@@ -263,6 +264,7 @@ uv run pytest tests/ --cov=src --cov-report=term-missing
 - **数据处理**: pydantic, tiktoken
 - **HTML 解析**: beautifulsoup4
 - **图像处理**: Pillow
+- **HTTP 请求**: requests
 - **CLI**: click
 
 ## Claude Code 集成
