@@ -56,16 +56,16 @@ Run analysis using uv from the skill directory:
 
 ```bash
 # Basic usage - specify paper path
-uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf
+uv --directory ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf
 
 # Specify output path
-uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf -o ./output/
+uv --directory ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf -o ./output/
 
 # Use specific model
-uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf -m minimax/MiniMax-M2.5
+uv --directory ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf -m minimax/MiniMax-M2.5
 
 # Enable verbose output
-uv --dir ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf -v
+uv --directory ${CLAUDE_SKILL_DIR}/scripts run python paper_reader.py /path/to/paper.pdf -v
 ```
 
 ### Python API
