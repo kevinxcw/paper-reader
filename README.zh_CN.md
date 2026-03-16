@@ -20,7 +20,8 @@ AI 驱动的学术论文阅读与摘要生成工具。
 - **多格式支持**: PDF、HTML 等论文格式解析
 - **智能摘要**: 自动提取论文核心内容，生成结构化摘要
 - **引用跟踪**: 自动识别和分析论文中的引用关系
-- **引用分析**: 使用 LLM 分析引文相关性，识别关键参考文献
+- **引用分析**: 使用 LLM 分析引文相关性，识别关键参考文献（含标题、作者、arXiv 链接）
+- **公式解释**: 对论文中的公式和函数进行详细解释，标注变量含义
 - **图表提取**: 检测并提取论文中的图表
 - **引用图谱**: 生成论文引用关系可视化图谱
 - **GitHub 项目集成**: 自动提取论文关联的 GitHub 仓库代码，辅助理解论文核心算法
@@ -68,7 +69,7 @@ MINIMAX_GROUP_ID=your-group-id
 DEFAULT_MODEL=claude-sonnet-4-20250514
 
 # 其他配置
-OUTPUT_DIR=./output
+OUTPUT_DIR=~/paper_reader_output
 INCLUDE_FIGURES=true
 MAX_PAGES_PER_CHUNK=10
 CONCURRENCY=4
@@ -86,7 +87,7 @@ CONCURRENCY=4
 | `MINIMAX_GROUP_ID` | MiniMax Group ID | - |
 | `DEFAULT_MODEL` | 默认使用的 LLM 模型 | 自动检测 |
 | `VISION_MODEL` | 视觉理解模型 | 同 DEFAULT_MODEL |
-| `OUTPUT_DIR` | 输出目录 | `./output` |
+| `OUTPUT_DIR` | 输出目录 | `~/paper_reader_output` |
 | `INCLUDE_FIGURES` | 是否包含图表分析 | `true` |
 | `MAX_PAGES_PER_CHUNK` | 每批次处理的最大页数 | `10` |
 | `CONCURRENCY` | 并发处理数 | `4` |

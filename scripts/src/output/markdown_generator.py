@@ -325,12 +325,19 @@ class MarkdownGenerator:
         # Strategy: Protect code blocks and tables first, then process, then restore
         # Use placeholders to protect these sections
 
+        # Protect markdown links: [text](url)
+        markdown_links = []
+        def protect_markdown_link(m):
+            markdown_links.append(m.group(0))
+            return f'__MDLINK_{len(markdown_links) - 1}__'
+        result = re.sub(r'\[[^\]]+\]\([^)]+\)', protect_markdown_link, content)
+
         # Protect code blocks (```...```)
         code_blocks = []
         def protect_code_block(m):
             code_blocks.append(m.group(0))
             return f'__CODEBLOCK_{len(code_blocks) - 1}__'
-        result = re.sub(r'```[\s\S]*?```', protect_code_block, content)
+        result = re.sub(r'```[\s\S]*?```', protect_code_block, result)
 
         # Protect inline code (`...`)
         inline_codes = []
@@ -387,6 +394,8 @@ class MarkdownGenerator:
             result = result.replace(f'__INLINECODE_{i}__', code)
         for i, table in enumerate(tables):
             result = result.replace(f'__TABLE_{i}__', table)
+        for i, link in enumerate(markdown_links):
+            result = result.replace(f'__MDLINK_{i}__', link)
 
         # Clean up multiple spaces
         result = re.sub(r' +', ' ', result)

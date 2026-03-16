@@ -25,17 +25,21 @@ class TestCitationAnalyzerInterface:
             reference_number="[1]",
             first_author="Smith",
             year="2020",
+            title="Smith et al.: A Foundation for Graph-Based Retrieval",
             topic="knowledge graph",
             relevance_score=0.95,
             contribution="Provided foundation for graph-based retrieval",
             context_in_paper="The paper builds upon Smith et al.'s work...",
+            paper_link="https://arxiv.org/abs/2001.12345",
         )
 
         assert citation.reference_number == "[1]"
         assert citation.first_author == "Smith"
         assert citation.year == "2020"
+        assert citation.title == "Smith et al.: A Foundation for Graph-Based Retrieval"
         assert citation.topic == "knowledge graph"
         assert citation.relevance_score == 0.95
+        assert citation.paper_link == "https://arxiv.org/abs/2001.12345"
 
     def test_citation_analysis_dataclass(self):
         """Test CitationAnalysis dataclass structure."""

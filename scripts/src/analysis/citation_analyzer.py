@@ -16,9 +16,11 @@ class RelevantCitation:
     reference_number: str
     first_author: str
     year: str
+    title: str  # 论文完整标题
     topic: str
     relevance_score: float
     contribution: str
+    paper_link: str = ""  # 论文链接 (arXiv 或其他)
     context_in_paper: str = ""
 
 
@@ -53,20 +55,24 @@ class CitationAnalyzer:
 1. 引用编号 (如 [1], [2])
 2. 第一作者姓名
 3. 年份
-4. 该文献的主题/研究领域
-5. 与论文的相关性评分 (0-1之间的浮点数)
-6. 该文献对论文的贡献/启发 (1-2句话)
+4. 论文完整标题（必须）
+5. 该文献的主题/研究领域
+6. 与论文的相关性评分 (0-1之间的浮点数)
+7. 该文献对论文的贡献/启发 (1-2句话)
+8. 论文链接（arXiv链接、GitHub或其他可访问的链接，如果没有请标注"未知"）
 
 请严格按照以下格式输出：
 
 ## 相关引文分析
 
 ### [引用编号] 作者, 年份
-- **主题**: <主题>
+- **标题**: <论文完整标题>
 - **第一作者**: <作者>
 - **年份**: <年份>
+- **主题**: <主题>
 - **相关性**: <0-1之间的分数>
-- **贡献**: <贡献描述>"""
+- **贡献**: <贡献描述>
+- **链接**: <论文链接>"""
 
     def __init__(self, llm_client: Optional[LLMClient] = None, top_n: int = 5):
         """Initialize the citation analyzer.
@@ -226,6 +232,11 @@ class CitationAnalyzer:
                 if year_match:
                     current_citation['year'] = year_match.group(1)
 
+                # Title (论文完整标题)
+                title_match = re.search(r'(?:标题|Title)[:\s]+([^\n]+)', line)
+                if title_match:
+                    current_citation['title'] = title_match.group(1).strip()
+
                 # Topic
                 topic_match = re.search(r'(?:主题|Topic)[:\s]+([^\n]+)', line)
                 if topic_match:
@@ -244,6 +255,14 @@ class CitationAnalyzer:
                 if contribution_match:
                     current_citation['contribution'] = contribution_match.group(1).strip()
 
+                # Paper link
+                link_match = re.search(r'(?:链接|Link|Paper)[:\s]+([^\n]+)', line)
+                if link_match:
+                    link = link_match.group(1).strip()
+                    # Clean up common prefixes
+                    link = re.sub(r'^(arxiv:|github:|http)', '', link, flags=re.IGNORECASE)
+                    current_citation['paper_link'] = link
+
         # Don't forget the last citation
         if current_citation and 'reference_number' in current_citation:
             citations.append(self._create_citation(current_citation))
@@ -256,7 +275,9 @@ class CitationAnalyzer:
             reference_number=data.get('reference_number', '[?]'),
             first_author=data.get('first_author', 'Unknown'),
             year=data.get('year', 'Unknown'),
+            title=data.get('title', 'Unknown'),
             topic=data.get('topic', 'Unknown'),
             relevance_score=data.get('relevance_score', 0.5),
             contribution=data.get('contribution', ''),
+            paper_link=data.get('paper_link', ''),
         )

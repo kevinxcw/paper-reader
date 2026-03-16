@@ -20,7 +20,8 @@ The skill handles PDF parsing, LLM-powered summarization, citation analysis, and
 - **Multi-format Support**: Parse PDF, HTML and other paper formats
 - **Smart Summarization**: Extract core content and generate structured summaries
 - **Citation Tracking**: Automatically identify and analyze citation relationships
-- **Citation Analysis**: Use LLM to analyze citation relevance, identify key references
+- **Citation Analysis**: Use LLM to analyze citation relevance, identify key references with titles and arXiv links
+- **Formula Explanation**: Explain all formulas and functions with detailed variable definitions
 - **Figure Extraction**: Detect and extract figures and tables from papers
 - **Citation Graph**: Generate visualization of paper citation relationships
 - **GitHub Integration**: Automatically extract GitHub repository code linked to papers
@@ -68,7 +69,7 @@ MINIMAX_GROUP_ID=your-group-id
 DEFAULT_MODEL=claude-sonnet-4-20250514
 
 # Other Configuration
-OUTPUT_DIR=./output
+OUTPUT_DIR=~/paper_reader_output
 INCLUDE_FIGURES=true
 MAX_PAGES_PER_CHUNK=10
 CONCURRENCY=4
@@ -86,7 +87,7 @@ CONCURRENCY=4
 | `MINIMAX_GROUP_ID` | MiniMax Group ID | - |
 | `DEFAULT_MODEL` | Default LLM Model | Auto-detect |
 | `VISION_MODEL` | Vision Understanding Model | Same as DEFAULT_MODEL |
-| `OUTPUT_DIR` | Output Directory | `./output` |
+| `OUTPUT_DIR` | Output Directory | `~/paper_reader_output` |
 | `INCLUDE_FIGURES` | Include Figure Analysis | `true` |
 | `MAX_PAGES_PER_CHUNK` | Max Pages Per Batch | `10` |
 | `CONCURRENCY` | Concurrent Tasks | `4` |
@@ -223,6 +224,9 @@ Important data tables
 
 ## Figures
 Figure descriptions
+
+## Related Citation Analysis
+Key references with titles, authors, arXiv links, and relevance scores
 ```
 
 ## Project Structure

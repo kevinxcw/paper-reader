@@ -94,7 +94,7 @@ class Settings(BaseSettings):
     )
 
     # Output Settings
-    output_dir: Path = Field(default=Path("./output"), alias="OUTPUT_DIR")
+    output_dir: Path = Field(default=Path.home() / "paper_reader_output", alias="OUTPUT_DIR")
     include_figures: bool = Field(default=True, alias="INCLUDE_FIGURES")
 
     # Processing Settings

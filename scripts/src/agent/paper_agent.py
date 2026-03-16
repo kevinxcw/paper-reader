@@ -1,5 +1,6 @@
 """Main paper agent orchestrator."""
 
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -561,8 +562,37 @@ class PaperAgent:
         ]
 
         for citation in analysis.relevant_citations:
-            lines.append(f"### {citation.reference_number} {citation.first_author}, {citation.year}")
+            # 标题放上面
+            title = citation.title if citation.title and citation.title != "Unknown" else f"{citation.first_author} et al., {citation.year}"
+            lines.append(f"### {citation.reference_number} {title}")
             lines.append("")
+            # 作者和年份
+            lines.append(f"- **作者**: {citation.first_author}, {citation.year}")
+            # 添加链接
+            if citation.paper_link:
+                # 清理链接中的空格和多余字符
+                link = citation.paper_link.strip()
+                # 移除所有类型的空白字符，包括全角空格
+                link = link.replace(' ', '').replace('\u3000', '').replace('\t', '')
+
+                # 尝试提取 arXiv ID（格式如 2402.03069）
+                arxiv_match = re.search(r'(\d{4}\.\d{4,5})', link)
+                if arxiv_match:
+                    arxiv_id = arxiv_match.group(1)
+                    arxiv_url = f"https://arxiv.org/abs/{arxiv_id}"
+                    lines.append(f"- **链接**: [{arxiv_url}]({arxiv_url})")
+                elif "github.com" in link.lower() or "github:" in link.lower():
+                    # GitHub 链接 - 清理并构建
+                    github_match = re.search(r'github\.com[/:]([^\s]+)', link)
+                    if github_match:
+                        github_url = f"https://github.com/{github_match.group(1)}"
+                        lines.append(f"- **链接**: [{github_url}]({github_url})")
+                    else:
+                        lines.append(f"- **链接**: {link}")
+                elif link.startswith("http"):
+                    lines.append(f"- **链接**: [{link}]({link})")
+                else:
+                    lines.append(f"- **链接**: {link}")
             lines.append(f"- **主题**: {citation.topic}")
             lines.append(f"- **相关性**: {citation.relevance_score:.2f}")
             lines.append(f"- **贡献**: {citation.contribution}")
