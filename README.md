@@ -1,147 +1,149 @@
 # Paper Reader
 
-AI 驱动的学术论文阅读与摘要生成工具。
+AI-powered academic paper analysis and summarization tool.
 
-## 功能特性
+> **中文**: [README.zh_CN.md](README.zh_CN.md) - 查看中文版本
 
-- **多格式支持**: PDF、HTML 等论文格式解析
-- **智能摘要**: 自动提取论文核心内容，生成结构化摘要
-- **引用跟踪**: 自动识别和分析论文中的引用关系
-- **引用分析**: 使用 LLM 分析引文相关性，识别关键参考文献
-- **图表提取**: 检测并提取论文中的图表
-- **引用图谱**: 生成论文引用关系可视化图谱
-- **GitHub 项目集成**: 自动提取论文关联的 GitHub 仓库代码，辅助理解论文核心算法
-- **Markdown 优化**: 自动修复 Markdown 格式（行内符号空格、中英文间距）
-- **多模型支持**: 支持 OpenAI、Anthropic、MiniMax 等多种 LLM
+## Features
 
-## 安装
+- **Multi-format Support**: Parse PDF, HTML and other paper formats
+- **Smart Summarization**: Extract core content and generate structured summaries
+- **Citation Tracking**: Automatically identify and analyze citation relationships
+- **Citation Analysis**: Use LLM to analyze citation relevance, identify key references
+- **Figure Extraction**: Detect and extract figures and tables from papers
+- **Citation Graph**: Generate visualization of paper citation relationships
+- **GitHub Integration**: Automatically extract GitHub repository code linked to papers
+- **Markdown Optimization**: Auto-fix Markdown formatting (inline symbol spacing, CJK spacing)
+- **Multi-model Support**: Support OpenAI, Anthropic, MiniMax and other LLMs
 
-### 前置要求
+## Installation
+
+### Prerequisites
 
 - Python 3.11+
-- uv 包管理器
+- uv package manager
 
-### 安装步骤
+### Installation Steps
 
 ```bash
-# 1. 克隆项目
+# 1. Clone the repository
 git clone <repository-url>
 cd paper-reader/scripts
 
-# 2. 使用 uv 安装依赖
+# 2. Install dependencies with uv
 uv pip install -e .
 ```
 
-## 配置
+## Configuration
 
-### 环境变量
+### Environment Variables
 
-在项目根目录创建 `.env` 文件：
+Create a `.env` file in the project root:
 
 ```bash
-# Anthropic 配置 (推荐 - 默认)
+# Anthropic Configuration (Recommended - Default)
 ANTHROPIC_API_KEY=sk-ant-your-anthropic-key
 ANTHROPIC_MODEL=claude-sonnet-4-20250514
 
-# OpenAI 配置 (可选)
+# OpenAI Configuration (Optional)
 OPENAI_API_KEY=sk-your-openai-key
 OPENAI_MODEL=gpt-4o
 
-# MiniMax 配置 (可选)
+# MiniMax Configuration (Optional)
 MINIMAX_API_KEY=your-minimax-key
 MINIMAX_GROUP_ID=your-group-id
 
-# 默认模型设置 (可选，会根据 API_KEY 自动检测)
+# Default Model (Optional, auto-detected based on API_KEY)
 DEFAULT_MODEL=claude-sonnet-4-20250514
 
-# 其他配置
+# Other Configuration
 OUTPUT_DIR=./output
 INCLUDE_FIGURES=true
 MAX_PAGES_PER_CHUNK=10
 CONCURRENCY=4
 ```
 
-### 配置说明
+### Configuration Reference
 
-| 环境变量 | 说明 | 默认值 |
-|---------|------|-------|
-| `ANTHROPIC_API_KEY` | Anthropic API Key | 自动检测 |
-| `ANTHROPIC_MODEL` | Anthropic 模型 | `claude-sonnet-4-20250514` |
-| `OPENAI_API_KEY` | OpenAI API Key | 自动检测 |
-| `OPENAI_MODEL` | OpenAI 模型 | `gpt-4o` |
+| Environment Variable | Description | Default |
+|---------------------|-------------|---------|
+| `ANTHROPIC_API_KEY` | Anthropic API Key | Auto-detect |
+| `ANTHROPIC_MODEL` | Anthropic Model | `claude-sonnet-4-20250514` |
+| `OPENAI_API_KEY` | OpenAI API Key | Auto-detect |
+| `OPENAI_MODEL` | OpenAI Model | `gpt-4o` |
 | `MINIMAX_API_KEY` | MiniMax API Key | - |
 | `MINIMAX_GROUP_ID` | MiniMax Group ID | - |
-| `DEFAULT_MODEL` | 默认使用的 LLM 模型 | 自动检测 |
-| `VISION_MODEL` | 视觉理解模型 | 同 DEFAULT_MODEL |
-| `OUTPUT_DIR` | 输出目录 | `./output` |
-| `INCLUDE_FIGURES` | 是否包含图表分析 | `true` |
-| `MAX_PAGES_PER_CHUNK` | 每批次处理的最大页数 | `10` |
-| `CONCURRENCY` | 并发处理数 | `4` |
+| `DEFAULT_MODEL` | Default LLM Model | Auto-detect |
+| `VISION_MODEL` | Vision Understanding Model | Same as DEFAULT_MODEL |
+| `OUTPUT_DIR` | Output Directory | `./output` |
+| `INCLUDE_FIGURES` | Include Figure Analysis | `true` |
+| `MAX_PAGES_PER_CHUNK` | Max Pages Per Batch | `10` |
+| `CONCURRENCY` | Concurrent Tasks | `4` |
 
-### 模型优先级
+### Model Priority
 
-1. **Anthropic** (默认): 使用 `ANTHROPIC_API_KEY` + `ANTHROPIC_MODEL`
-2. **OpenAI**: 使用 `OPENAI_API_KEY` + `OPENAI_MODEL`
-3. **MiniMax**: 备用选项
+1. **Anthropic** (Default): Uses `ANTHROPIC_API_KEY` + `ANTHROPIC_MODEL`
+2. **OpenAI**: Uses `OPENAI_API_KEY` + `OPENAI_MODEL`
+3. **MiniMax**: Fallback option
 
-## 使用方法
+## Usage
 
-### 命令行调用
+### Command Line
 
 ```bash
-# 基本用法 - 指定论文路径
+# Basic usage - specify paper path
 paper-reader /path/to/your_paper.pdf
 
-# 指定输出路径
+# Specify output path
 paper-reader /path/to/your_paper.pdf -o ./output/
 
-# 指定模型
+# Specify model
 paper-reader /path/to/your_paper.pdf -m gpt-4o
 
-# 调整温度参数
+# Adjust temperature
 paper-reader /path/to/your_paper.pdf -t 0.5
 
-# 启用详细日志
+# Enable verbose logging
 paper-reader /path/to/your_paper.pdf -v
 ```
 
-### Python API 调用
+### Python API
 
 ```python
 from pathlib import Path
 from src.agent import PaperAgent
 
-# 初始化 Agent
+# Initialize Agent
 agent = PaperAgent(
-    model="minimax/MiniMax-M2.5",  # 使用 MiniMax 模型
+    model="minimax/MiniMax-M2.5",  # Using MiniMax model
     temperature=0.7
 )
 
-# 分析论文 - 使用绝对路径或相对于当前目录的路径
+# Analyze paper - use absolute or relative path
 paper_path = Path("./your_paper.pdf")
 output_path = Path("./output/summary.md")
 
 summary = agent.read_and_summarize(paper_path, output_path)
 
-# 访问摘要内容
+# Access summary content
 print(f"Title: {summary.title}")
 print(f"Abstract: {summary.abstract}")
 print(f"Key Findings: {summary.key_findings}")
 ```
 
-### 使用 UniversalParser (支持多种格式)
+### Using UniversalParser (Multi-format Support)
 
 ```python
 from pathlib import Path
 from src.parsers import UniversalParser
 
-# 解析 PDF 或 HTML
+# Parse PDF or HTML
 parser = UniversalParser()
 
-# 解析 PDF
+# Parse PDF
 result = parser.parse(Path("paper.pdf"))
 
-# 解析 HTML
+# Parse HTML
 result = parser.parse(Path("paper.html"))
 
 print(result.title)
@@ -149,167 +151,167 @@ print(result.text)
 print(result.sections)
 ```
 
-### 引用图谱生成
+### Citation Graph Generation
 
 ```python
 from src.analysis.citation_tracker import CitationTracker
 from src.analysis.citation_graph import CitationGraphVisualizer
 
-# 提取引用
+# Extract citations
 tracker = CitationTracker()
 tracker.extract_citations(paper_text)
 
-# 生成图谱
+# Generate graph
 visualizer = CitationGraphVisualizer()
 graph = visualizer.build_graph_from_tracker(tracker, "Paper Title")
 
-# 生成 Mermaid 图
+# Generate Mermaid diagram
 mermaid = visualizer.generate_mermaid(graph)
 print(mermaid)
 
-# 生成 HTML 可视化
+# Generate HTML visualization
 html = visualizer.generate_html(graph, Path("citation_graph.html"))
 ```
 
-## 输出格式
+## Output Format
 
-生成的 Markdown 摘要包含以下部分：
+The generated Markdown summary includes:
 
 ```markdown
-# 论文标题
+# Paper Title
 
-## 摘要 (Abstract)
-论文的核心内容概述
+## Abstract
+Overview of paper's core content
 
-## 引言 (Introduction)
-研究背景和问题定义
+## Introduction
+Research background and problem definition
 
-## 创新点 (Key Innovations)
-论文的主要贡献
+## Key Innovations
+Main contributions of the paper
 
-## 核心技术 (Core Techniques)
-采用的方法和技术
+## Core Techniques
+Methods and techniques employed
 
-## 实验结果 (Experimental Results)
-性能指标和对比数据
+## Experimental Results
+Performance metrics and comparison data
 
-## 讨论 (Discussion)
-结果分析和局限性
+## Discussion
+Results analysis and limitations
 
-## 结论 (Conclusion)
-研究总结和未来工作
+## Conclusion
+Research summary and future work
 
-## 数据集 (Datasets)
-使用的数据集
+## Datasets
+Datasets used
 
-## 评估指标 (Metrics)
-评估方法
+## Metrics
+Evaluation methods
 
-## 表格 (Tables)
-重要数据表格
+## Tables
+Important data tables
 
-## 图表 (Figures)
-重要图表说明
+## Figures
+Figure descriptions
 ```
 
-## 项目结构
+## Project Structure
 
 ```
 paper-reader/
-├── scripts/               # 项目主目录
+├── scripts/               # Project root
 │   ├── src/
-│   │   ├── agent/           # Agent 核心
+│   │   ├── agent/           # Agent core
 │   │   │   ├── paper_agent.py
-│   │   │   └── github_integration.py  # GitHub 集成
-│   │   ├── analysis/        # 分析模块
-│   │   │   ├── citation_tracker.py    # 引用跟踪
-│   │   │   ├── citation_analyzer.py    # 引用分析
-│   │   │   ├── citation_graph.py      # 引用图谱
-│   │   │   ├── figure_analyzer.py     # 图表分析
-│   │   │   └── result_extractor.py    # 结果提取
-│   │   ├── llm/            # LLM 集成
+│   │   │   └── github_integration.py  # GitHub integration
+│   │   ├── analysis/        # Analysis modules
+│   │   │   ├── citation_tracker.py    # Citation tracking
+│   │   │   ├── citation_analyzer.py   # Citation analysis
+│   │   │   ├── citation_graph.py      # Citation graph
+│   │   │   ├── figure_analyzer.py     # Figure analysis
+│   │   │   └── result_extractor.py    # Result extraction
+│   │   ├── llm/            # LLM integration
 │   │   │   ├── client.py
 │   │   │   └── multi_turn.py
-│   │   ├── parsers/        # 解析器
+│   │   ├── parsers/        # Parsers
 │   │   │   ├── pdf_parser.py
 │   │   │   ├── html_parser.py
 │   │   │   ├── section_detector.py
 │   │   │   ├── figure_detector.py
 │   │   │   └── ...
-│   │   ├── output/         # 输出生成
+│   │   ├── output/         # Output generation
 │   │   │   └── markdown_generator.py
-│   │   ├── prompts/        # 提示词
-│   │   ├── config.py      # 配置
-│   │   └── cli.py         # 命令行
-│   ├── tests/             # 测试
-│   ├── paper_reader.py  # CLI 入口
+│   │   ├── prompts/        # Prompts
+│   │   ├── config.py      # Configuration
+│   │   └── cli.py         # CLI
+│   ├── tests/             # Tests
+│   ├── paper_reader.py  # CLI entry point
 │   └── pyproject.toml
-├── error_example/         # 问题示例
-├── SKILL.md               # Claude Code Skill 配置
+├── error_example/         # Example files with issues
+├── SKILL.md               # Claude Code Skill config
 └── README.md
 ```
 
-## 测试
+## Testing
 
 ```bash
-# 运行所有测试
+# Run all tests
 uv run pytest tests/ -v
 
-# 运行测试并查看覆盖率
+# Run with coverage
 uv run pytest tests/ --cov=src --cov-report=term-missing
 ```
 
-## 支持的模型
+## Supported Models
 
-| 模型 | 提供商 | 说明 |
-|------|--------|------|
-| `minimax/MiniMax-M2.5` | MiniMax | 默认模型 |
+| Model | Provider | Description |
+|-------|----------|-------------|
+| `minimax/MiniMax-M2.5` | MiniMax | Default model |
 | `gpt-4o` | OpenAI | GPT-4 |
 | `gpt-4o-mini` | OpenAI | GPT-4 Mini |
 | `claude-3-5-sonnet` | Anthropic | Claude |
-| 其他 litellm 支持的模型 | - | 查看 litellm 文档 |
+| Other litellm supported models | - | See litellm docs |
 
-## 依赖
+## Dependencies
 
-- **PDF 解析**: pypdf, pdfplumber, PyMuPDF
+- **PDF Parsing**: pypdf, pdfplumber, PyMuPDF
 - **LLM**: litellm, openai, anthropic
-- **数据处理**: pydantic, tiktoken
-- **HTML 解析**: beautifulsoup4
-- **图像处理**: Pillow
-- **HTTP 请求**: requests
+- **Data Processing**: pydantic, tiktoken
+- **HTML Parsing**: beautifulsoup4
+- **Image Processing**: Pillow
+- **HTTP**: requests
 - **CLI**: click
 
-## Claude Code 集成
+## Claude Code Integration
 
-### 作为 Subagent 调用
+### As Subagent
 
-当 Claude Code 遇到论文阅读任务时，会自动触发 `paper-reading` skill。
+When Claude Code encounters a paper reading task, it automatically triggers the `paper-reading` skill.
 
-使用方法：
+Usage:
 
 ```bash
-# 直接运行 wrapper 脚本
+# Run wrapper script directly
 uv run python paper_reader.py /path/to/your_paper.pdf
 
-# 指定输出
+# Specify output
 uv run python paper_reader.py /path/to/your_paper.pdf -o ./output/summary.md
 
-# 指定模型
+# Specify model
 uv run python paper_reader.py /path/to/your_paper.pdf -m minimax/MiniMax-M2.5
 
-# 详细输出
+# Verbose output
 uv run python paper_reader.py /path/to/your_paper.pdf -v
 ```
 
-### Skill 触发条件
+### Skill Triggers
 
-当您对 Claude Code 说以下内容时会自动调用此 agent：
-- "阅读这篇论文"
-- "分析这个 PDF"
-- "总结这篇论文"
-- "提取引用"
-- "生成引用图谱"
+The agent is automatically invoked when you say to Claude Code:
+- "Read this paper"
+- "Analyze this PDF"
+- "Summarize this paper"
+- "Extract citations"
+- "Generate citation graph"
 
-## 许可证
+## License
 
 MIT License
