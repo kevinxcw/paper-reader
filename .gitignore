@@ -41,3 +41,8 @@ htmlcov/
 error_example/
 scripts/output/
 Project.md
+
+# Environment files
+.env
+.env.local
+scripts/.env

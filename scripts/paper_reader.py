@@ -14,6 +14,12 @@ from src.agent import PaperAgent
 from src.config import settings
 
 
+def run_config_wizard():
+    """Run the model configuration wizard."""
+    from src.config.model_wizard import run_wizard
+    run_wizard()
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Paper Reader - Analyze academic papers with AI"
@@ -21,6 +27,7 @@ def main():
     parser.add_argument(
         "paper_path",
         type=str,
+        nargs="?",  # Make it optional for --config
         help="Path to the PDF paper file",
     )
     parser.add_argument(
@@ -52,8 +59,18 @@ def main():
         default=None,
         help="Override API key from environment",
     )
+    parser.add_argument(
+        "--config",
+        action="store_true",
+        help="Run model configuration wizard",
+    )
 
     args = parser.parse_args()
+
+    # Handle config wizard
+    if args.config:
+        run_config_wizard()
+        return
 
     # Handle API key
     if args.api_key:

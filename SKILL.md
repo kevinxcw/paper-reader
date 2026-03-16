@@ -129,19 +129,25 @@ print(mermaid)
 
 ### Model Priority
 
-1. **Claude Code Configured** (default) - Uses ANTHROPIC_API_KEY or OPENAI_API_KEY from environment
-2. **MiniMax** - Falls back to minimax/MiniMax-M2.5 if Claude Code not configured
-3. **Manual Override** - Specify with `-m` flag
+1. **Anthropic** (default) - Uses `ANTHROPIC_API_KEY` + `ANTHROPIC_MODEL`
+2. **OpenAI** - Uses `OPENAI_API_KEY` + `OPENAI_MODEL`
+3. **MiniMax** - Falls back to `minimax/MiniMax-M2.5` if neither above configured
+4. **Manual Override** - Specify with `-m` flag
 
 ### Environment Variables
 
 ```bash
-# MiniMax API Key (fallback option)
-export MINIMAX_API_KEY=your-key
-export MINIMAX_GROUP_ID=your-group-id
+# Anthropic API (recommended - default)
+export ANTHROPIC_API_KEY=your-key
+export ANTHROPIC_MODEL=claude-sonnet-4-20250514
 
 # Or OpenAI
 export OPENAI_API_KEY=your-key
+export OPENAI_MODEL=gpt-4o
+
+# Or MiniMax (fallback)
+export MINIMAX_API_KEY=your-key
+export MINIMAX_GROUP_ID=your-group-id
 ```
 
 ## Output Format

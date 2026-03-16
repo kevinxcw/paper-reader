@@ -7,6 +7,10 @@ from typing import Optional
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Default models for different providers
+DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-20250514"
+DEFAULT_OPENAI_MODEL = "gpt-4o"
+
 
 def _detect_claude_code_model() -> tuple[Optional[str], Optional[str]]:
     """Detect Claude Code configured model and API key.
@@ -14,22 +18,41 @@ def _detect_claude_code_model() -> tuple[Optional[str], Optional[str]]:
     Returns:
         tuple of (model, api_key) if detected, (None, None) otherwise
     """
-    # Check for Claude Code environment variables
-    anthropic_key = os.environ.get("ANTHROPIC_API_KEY")
-    if anthropic_key:
-        return ("claude-sonnet-4-20250514", anthropic_key)
+    # Priority: 1. Explicit model config 2. API key detection
 
+    # Check for explicit model configuration first
+    explicit_model = os.environ.get("DEFAULT_MODEL")
+    if explicit_model:
+        # Check for corresponding API key
+        if "claude" in explicit_model.lower():
+            key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_KEY")
+            if key:
+                return (explicit_model, key)
+        elif "gpt" in explicit_model.lower() or explicit_model.startswith("o1"):
+            key = os.environ.get("OPENAI_API_KEY")
+            if key:
+                return (explicit_model, key)
+
+    # Detect based on API keys
+    # Anthropic API
+    anthropic_key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_KEY")
+    if anthropic_key:
+        # Check if user specified a model, otherwise use default
+        model = os.environ.get("ANTHROPIC_MODEL", DEFAULT_ANTHROPIC_MODEL)
+        return (model, anthropic_key)
+
+    # OpenAI API
     openai_key = os.environ.get("OPENAI_API_KEY")
     if openai_key:
-        # Check for specific model or use default
-        model = os.environ.get("OPENAI_MODEL", "gpt-4o")
+        model = os.environ.get("OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
         return (model, openai_key)
 
-    # Check for other common Claude Code variables
-    for var in ["CLAUDE_API_KEY", "ANTHROPIC_KEY", "API_KEY"]:
+    # Check for other common variables
+    for var in ["CLAUDE_API_KEY", "API_KEY"]:
         key = os.environ.get(var)
         if key:
-            return ("claude-sonnet-4-20250514", key)
+            # Try to determine provider from key format or default to Anthropic
+            return (DEFAULT_ANTHROPIC_MODEL, key)
 
     return (None, None)
 

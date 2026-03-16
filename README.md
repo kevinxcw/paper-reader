@@ -39,18 +39,20 @@ uv pip install -e .
 在项目根目录创建 `.env` 文件：
 
 ```bash
+# Anthropic 配置 (推荐 - 默认)
+ANTHROPIC_API_KEY=sk-ant-your-anthropic-key
+ANTHROPIC_MODEL=claude-sonnet-4-20250514
+
 # OpenAI 配置 (可选)
 OPENAI_API_KEY=sk-your-openai-key
+OPENAI_MODEL=gpt-4o
 
-# Anthropic 配置 (可选)
-ANTHROPIC_API_KEY=sk-ant-your-anthropic-key
-
-# MiniMax 配置 (推荐 - 默认模型)
+# MiniMax 配置 (可选)
 MINIMAX_API_KEY=your-minimax-key
 MINIMAX_GROUP_ID=your-group-id
 
-# 默认模型设置
-DEFAULT_MODEL=minimax/MiniMax-M2.5
+# 默认模型设置 (可选，会根据 API_KEY 自动检测)
+DEFAULT_MODEL=claude-sonnet-4-20250514
 
 # 其他配置
 OUTPUT_DIR=./output
@@ -63,16 +65,24 @@ CONCURRENCY=4
 
 | 环境变量 | 说明 | 默认值 |
 |---------|------|-------|
-| `OPENAI_API_KEY` | OpenAI API Key | - |
-| `ANTHROPIC_API_KEY` | Anthropic API Key | - |
+| `ANTHROPIC_API_KEY` | Anthropic API Key | 自动检测 |
+| `ANTHROPIC_MODEL` | Anthropic 模型 | `claude-sonnet-4-20250514` |
+| `OPENAI_API_KEY` | OpenAI API Key | 自动检测 |
+| `OPENAI_MODEL` | OpenAI 模型 | `gpt-4o` |
 | `MINIMAX_API_KEY` | MiniMax API Key | - |
 | `MINIMAX_GROUP_ID` | MiniMax Group ID | - |
-| `DEFAULT_MODEL` | 默认使用的 LLM 模型 | `minimax/MiniMax-M2.5` |
-| `VISION_MODEL` | 视觉理解模型 | `minimax/MiniMax-M2.5` |
+| `DEFAULT_MODEL` | 默认使用的 LLM 模型 | 自动检测 |
+| `VISION_MODEL` | 视觉理解模型 | 同 DEFAULT_MODEL |
 | `OUTPUT_DIR` | 输出目录 | `./output` |
 | `INCLUDE_FIGURES` | 是否包含图表分析 | `true` |
 | `MAX_PAGES_PER_CHUNK` | 每批次处理的最大页数 | `10` |
 | `CONCURRENCY` | 并发处理数 | `4` |
+
+### 模型优先级
+
+1. **Anthropic** (默认): 使用 `ANTHROPIC_API_KEY` + `ANTHROPIC_MODEL`
+2. **OpenAI**: 使用 `OPENAI_API_KEY` + `OPENAI_MODEL`
+3. **MiniMax**: 备用选项
 
 ## 使用方法
 
