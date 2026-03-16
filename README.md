@@ -4,6 +4,17 @@ AI-powered academic paper analysis and summarization tool.
 
 > **中文**: [README.zh_CN.md](README.zh_CN.md) - 查看中文版本
 
+## As a Claude Code Skill
+
+This project can be used as a **Claude Code Skill** that runs a specialized paper-reading subagent. When installed, you can simply tell Claude Code to:
+
+- "Read and analyze this paper"
+- "Summarize the key findings"
+- "Extract citations and their relevance"
+- "Generate a citation graph"
+
+The skill handles PDF parsing, LLM-powered summarization, citation analysis, and more - all automatically.
+
 ## Features
 
 - **Multi-format Support**: Parse PDF, HTML and other paper formats

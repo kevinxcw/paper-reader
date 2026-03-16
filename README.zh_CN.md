@@ -4,6 +4,17 @@ AI 驱动的学术论文阅读与摘要生成工具。
 
 > **English**: [README.md](README.md) - View English version
 
+## 作为 Claude Code Skill
+
+本项目可作为 **Claude Code Skill** 使用，运行一个专业的论文阅读 Subagent。安装后，你可以直接告诉 Claude Code：
+
+- "阅读并分析这篇论文"
+- "总结主要发现"
+- "提取引用及其相关性"
+- "生成引用图谱"
+
+该 skill 自动处理 PDF 解析、LLM 驱动的摘要生成、引用分析等功能。
+
 ## 功能特性
 
 - **多格式支持**: PDF、HTML 等论文格式解析
