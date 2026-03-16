@@ -18,6 +18,7 @@ Use this skill when user requests:
 - Understand paper content
 - Generate paper summary
 - Extract citation relationships
+- Analyze citation relevance and identify key references
 - Fetch and integrate GitHub project code for better understanding
 
 ## Project Structure
@@ -36,7 +37,11 @@ paper-reader/
     │   │   └── github_integration.py  # GitHub integration
     │   ├── parsers/           # PDF/HTML parsers
     │   ├── llm/               # LLM integration
-    │   ├── analysis/          # Citation tracking, figure analysis
+    │   ├── analysis/          # Citation tracking, analysis, figure analysis
+    │   │   ├── citation_tracker.py    # Citation extraction
+    │   │   ├── citation_analyzer.py   # Citation relevance analysis
+    │   │   ├── citation_graph.py      # Citation graph visualization
+    │   │   └── figure_analyzer.py     # Figure extraction
     │   └── output/            # Markdown generation
     ├── tests/                 # Test files
     ├── paper_reader.py # CLI entry point
@@ -151,6 +156,7 @@ Generated summary includes:
 - Conclusion
 - Datasets
 - Metrics
+- **Citation Analysis** - Relevant citations with author, year, topic, relevance score, and contribution
 
 ## Examples
 

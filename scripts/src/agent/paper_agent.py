@@ -5,7 +5,7 @@ from typing import Optional
 
 from loguru import logger
 
-from ..analysis import CitationTracker, ResultExtractor
+from ..analysis import CitationTracker, CitationAnalyzer, ResultExtractor
 from ..llm import LLMClient, Message
 from ..output import MarkdownGenerator, PaperSummary
 from ..parsers import PDFParser, UniversalParser
@@ -34,6 +34,7 @@ class PaperAgent:
         self.llm = LLMClient(model=model, temperature=temperature)
         self.markdown_gen = MarkdownGenerator()
         self.citation_tracker = CitationTracker()
+        self.citation_analyzer = CitationAnalyzer(llm_client=self.llm)
         self.result_extractor = ResultExtractor()
         self.github = GitHubIntegration()
 
@@ -105,6 +106,20 @@ class PaperAgent:
 
         # Set metadata
         summary.source_file = str(paper_path)
+
+        # Step 6: Analyze citations for relevance
+        logger.info("Step 4: Analyzing citations...")
+        citations = self.citation_tracker.list_citations()
+        if citations:
+            citation_analysis = self.citation_analyzer.analyze(
+                paper_title=title,
+                citations=citations,
+                paper_content=full_text[:10000],  # Use first 10k chars as context
+                relevance_threshold=0.5,
+            )
+            # Format citation analysis for the summary
+            if citation_analysis.relevant_citations:
+                summary.citation_analysis = self._format_citation_analysis(citation_analysis)
 
         # Step 5: Save to file if output path provided
         if output_path:
@@ -528,3 +543,29 @@ class PaperAgent:
             logger.warning(f"LLM extraction failed: {e}, falling back to regex method")
             # Fallback to original method on failure
             return self._extract_title_authors_from_text(text, current_title, fallback_title)
+
+    def _format_citation_analysis(self, analysis) -> str:
+        """Format citation analysis into markdown string.
+
+        Args:
+            analysis: CitationAnalysis object
+
+        Returns:
+            Formatted markdown string
+        """
+        lines = [
+            "## 相关引文分析",
+            "",
+            f"从 {analysis.total_citations} 篇引文中，分析出 {len(analysis.relevant_citations)} 篇与论文内容高度相关的文献：",
+            "",
+        ]
+
+        for citation in analysis.relevant_citations:
+            lines.append(f"### {citation.reference_number} {citation.first_author}, {citation.year}")
+            lines.append("")
+            lines.append(f"- **主题**: {citation.topic}")
+            lines.append(f"- **相关性**: {citation.relevance_score:.2f}")
+            lines.append(f"- **贡献**: {citation.contribution}")
+            lines.append("")
+
+        return "\n".join(lines)

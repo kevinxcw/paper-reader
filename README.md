@@ -7,6 +7,7 @@ AI 驱动的学术论文阅读与摘要生成工具。
 - **多格式支持**: PDF、HTML 等论文格式解析
 - **智能摘要**: 自动提取论文核心内容，生成结构化摘要
 - **引用跟踪**: 自动识别和分析论文中的引用关系
+- **引用分析**: 使用 LLM 分析引文相关性，识别关键参考文献
 - **图表提取**: 检测并提取论文中的图表
 - **引用图谱**: 生成论文引用关系可视化图谱
 - **GitHub 项目集成**: 自动提取论文关联的 GitHub 仓库代码，辅助理解论文核心算法
@@ -211,10 +212,11 @@ paper-reader/
 │   │   │   ├── paper_agent.py
 │   │   │   └── github_integration.py  # GitHub 集成
 │   │   ├── analysis/        # 分析模块
-│   │   │   ├── citation_tracker.py
-│   │   │   ├── citation_graph.py
-│   │   │   ├── figure_analyzer.py
-│   │   │   └── result_extractor.py
+│   │   │   ├── citation_tracker.py    # 引用跟踪
+│   │   │   ├── citation_analyzer.py    # 引用分析
+│   │   │   ├── citation_graph.py      # 引用图谱
+│   │   │   ├── figure_analyzer.py     # 图表分析
+│   │   │   └── result_extractor.py    # 结果提取
 │   │   ├── llm/            # LLM 集成
 │   │   │   ├── client.py
 │   │   │   └── multi_turn.py

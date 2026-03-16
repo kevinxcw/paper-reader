@@ -45,6 +45,9 @@ class PaperSummary:
     tables: dict[str, str] = field(default_factory=dict)
     figures: dict[str, str] = field(default_factory=dict)
 
+    # Citation analysis
+    citation_analysis: Optional[str] = None
+
     source_file: Optional[str] = None
     generated_at: Optional[datetime] = None
 
@@ -117,6 +120,11 @@ class MarkdownGenerator:
         # References
         if summary.references:
             parts.extend(self._generate_references(summary.references))
+
+        # Citation Analysis
+        if summary.citation_analysis:
+            parts.append("")
+            parts.append(summary.citation_analysis)
 
         return "\n".join(parts)
 
